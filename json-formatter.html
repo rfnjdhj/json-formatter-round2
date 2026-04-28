@@ -1,0 +1,708 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JSON 格式化与验证工具</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 25px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 28px;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .header p {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+
+        .content {
+            padding: 25px;
+        }
+
+        .panel {
+            margin-bottom: 25px;
+        }
+
+        .panel-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+
+        .panel-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: #333;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .panel-title .icon {
+            font-size: 18px;
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 10px 18px;
+            border: none;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-secondary {
+            background: #f0f0f0;
+            color: #333;
+        }
+
+        .btn-secondary:hover {
+            background: #e0e0e0;
+            transform: translateY(-1px);
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+            color: white;
+        }
+
+        .btn-success:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(17, 153, 142, 0.4);
+        }
+
+        .btn-warning {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+        }
+
+        .btn-warning:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(240, 147, 251, 0.4);
+        }
+
+        .btn-danger {
+            background: linear-gradient(135deg, #ff416c 0%, #ff4b2b 100%);
+            color: white;
+        }
+
+        .btn-danger:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(255, 65, 108, 0.4);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .textarea-container {
+            position: relative;
+        }
+
+        textarea {
+            width: 100%;
+            min-height: 280px;
+            padding: 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-family: 'Consolas', 'Monaco', 'Courier New', monospace;
+            font-size: 14px;
+            line-height: 1.6;
+            resize: vertical;
+            transition: border-color 0.3s ease;
+        }
+
+        textarea:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        #outputArea {
+            min-height: 280px;
+            max-height: 500px;
+            overflow: auto;
+            background: #fafafa;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            padding: 15px;
+            font-family: 'Consolas', 'Monaco', 'Courier New', monospace;
+            font-size: 14px;
+            line-height: 1.6;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+        }
+
+        #outputArea.error {
+            background: #fff5f5;
+            border-color: #fc8181;
+            color: #c53030;
+        }
+
+        .toast {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: #48bb78;
+            color: white;
+            padding: 15px 25px;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 500;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            transform: translateX(150%);
+            transition: transform 0.3s ease;
+            z-index: 1000;
+        }
+
+        .toast.show {
+            transform: translateX(0);
+        }
+
+        .error-details {
+            margin-top: 10px;
+            padding: 10px;
+            background: rgba(252, 129, 129, 0.2);
+            border-radius: 6px;
+            font-size: 13px;
+        }
+
+        .error-location {
+            font-weight: bold;
+            color: #9b2c2c;
+        }
+
+        .syntax-string {
+            color: #0550ae;
+        }
+
+        .syntax-number {
+            color: #0550ae;
+        }
+
+        .syntax-boolean {
+            color: #0550ae;
+        }
+
+        .syntax-null {
+            color: #667eea;
+        }
+
+        .syntax-key {
+            color: #116329;
+        }
+
+        .error-container {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        .error-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: #c53030;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .error-summary {
+            background: rgba(252, 129, 129, 0.15);
+            border-left: 4px solid #fc8181;
+            padding: 12px 16px;
+            margin-bottom: 12px;
+            border-radius: 0 6px 6px 0;
+        }
+
+        .error-summary-text {
+            font-size: 15px;
+            font-weight: 500;
+            color: #9b2c2c;
+            line-height: 1.6;
+        }
+
+        .error-location-box {
+            background: rgba(252, 129, 129, 0.1);
+            padding: 10px 14px;
+            border-radius: 6px;
+            margin-bottom: 12px;
+        }
+
+        .error-location-title {
+            font-size: 13px;
+            font-weight: 600;
+            color: #9b2c2c;
+            margin-bottom: 6px;
+        }
+
+        .error-location-detail {
+            font-size: 14px;
+            color: #742a2a;
+            line-height: 1.5;
+        }
+
+        .error-location-detail span {
+            font-weight: 600;
+            color: #9b2c2c;
+        }
+
+        .error-technical {
+            background: #fff5f5;
+            border: 1px solid #feb2b2;
+            padding: 10px 14px;
+            border-radius: 6px;
+            margin-bottom: 12px;
+        }
+
+        .error-technical-title {
+            font-size: 12px;
+            font-weight: 600;
+            color: #742a2a;
+            margin-bottom: 4px;
+        }
+
+        .error-technical-text {
+            font-size: 12px;
+            color: #9b2c2c;
+            font-family: 'Consolas', 'Monaco', 'Courier New', monospace;
+            opacity: 0.8;
+        }
+
+        .error-suggestion {
+            background: rgba(66, 153, 225, 0.1);
+            border-left: 4px solid #4299e1;
+            padding: 12px 16px;
+            border-radius: 0 6px 6px 0;
+        }
+
+        .error-suggestion-title {
+            font-size: 13px;
+            font-weight: 600;
+            color: #2b6cb0;
+            margin-bottom: 6px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .error-suggestion-text {
+            font-size: 14px;
+            color: #2c5282;
+            line-height: 1.6;
+        }
+
+        .error-suggestion-text ul {
+            margin: 8px 0 0 20px;
+            padding: 0;
+        }
+
+        .error-suggestion-text li {
+            margin-bottom: 4px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>JSON 格式化与验证工具</h1>
+            <p>输入或粘贴 JSON 字符串，进行格式化、压缩、验证操作</p>
+        </div>
+        <div class="content">
+            <div class="panel">
+                <div class="panel-header">
+                    <div class="panel-title">
+                        <span class="icon">📝</span>
+                        输入区
+                    </div>
+                    <div class="btn-group">
+                        <button class="btn btn-secondary" id="loadSampleBtn">📚 加载示例</button>
+                        <button class="btn btn-danger" id="clearInputBtn">🗑️ 清空输入</button>
+                    </div>
+                </div>
+                <div class="textarea-container">
+                    <textarea id="inputArea" placeholder="在此输入或粘贴 JSON 字符串..."></textarea>
+                </div>
+                <div class="btn-group" style="margin-top: 15px;">
+                    <button class="btn btn-primary" id="formatBtn">✨ 格式化</button>
+                    <button class="btn btn-warning" id="compressBtn">🔍 压缩</button>
+                </div>
+            </div>
+
+            <div class="panel">
+                <div class="panel-header">
+                    <div class="panel-title">
+                        <span class="icon">📄</span>
+                        结果展示区
+                    </div>
+                    <div class="btn-group">
+                        <button class="btn btn-success" id="copyBtn">📋 复制结果</button>
+                    </div>
+                </div>
+                <div id="outputArea">格式化或压缩后的结果将显示在这里...</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="toast" id="toast">已复制到剪贴板</div>
+
+    <script>
+        const sampleJSON = {
+            "name": "JSON 工具示例",
+            "version": "1.0.0",
+            "isActive": true,
+            "count": 42,
+            "price": 99.99,
+            "nullValue": null,
+            "tags": ["json", "formatter", "validator"],
+            "user": {
+                "id": 1001,
+                "username": "demo_user",
+                "email": "demo@example.com",
+                "profile": {
+                    "avatar": "https://example.com/avatar.png",
+                    "bio": "这是一个示例用户简介",
+                    "location": "中国北京"
+                }
+            },
+            "items": [
+                {
+                    "id": 1,
+                    "name": "商品一",
+                    "price": 10.5,
+                    "inStock": true
+                },
+                {
+                    "id": 2,
+                    "name": "商品二",
+                    "price": 25.0,
+                    "inStock": false
+                }
+            ]
+        };
+
+        const inputArea = document.getElementById('inputArea');
+        const outputArea = document.getElementById('outputArea');
+        const formatBtn = document.getElementById('formatBtn');
+        const compressBtn = document.getElementById('compressBtn');
+        const copyBtn = document.getElementById('copyBtn');
+        const loadSampleBtn = document.getElementById('loadSampleBtn');
+        const clearInputBtn = document.getElementById('clearInputBtn');
+        const toast = document.getElementById('toast');
+
+        function showToast(message) {
+            toast.textContent = message;
+            toast.classList.add('show');
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 2000);
+        }
+
+        function parseErrorLocation(error, jsonString) {
+            const match = error.message.match(/position (\d+)/);
+            if (match) {
+                const position = parseInt(match[1]);
+                const lines = jsonString.substring(0, position).split('\n');
+                const line = lines.length;
+                const column = lines[lines.length - 1].length + 1;
+                return { line, column, position };
+            }
+            return null;
+        }
+
+        function highlightJSON(json) {
+            if (typeof json !== 'string') {
+                json = JSON.stringify(json, null, 2);
+            }
+            
+            return json.replace(/("(\\u[a-zA-Z0-9]{4}|\\[^u]|[^\\"])*"(\s*:)?|\b(true|false|null)\b|-?\d+(?:\.\d*)?(?:[eE][+\-]?\d+)?)/g, function (match) {
+                let cls = 'syntax-number';
+                if (/^"/.test(match)) {
+                    if (/:$/.test(match)) {
+                        cls = 'syntax-key';
+                    } else {
+                        cls = 'syntax-string';
+                    }
+                } else if (/true|false/.test(match)) {
+                    cls = 'syntax-boolean';
+                } else if (/null/.test(match)) {
+                    cls = 'syntax-null';
+                }
+                return '<span class="' + cls + '">' + match + '</span>';
+            });
+        }
+
+        function translateError(errorMessage) {
+            const errorPatterns = [
+                {
+                    pattern: /Expected ',' or '}' after property value in JSON/i,
+                    summary: '属性值后面缺少逗号或大括号',
+                    suggestion: '请检查对象的属性值后面是否正确使用了逗号，以及大括号是否成对出现。'
+                },
+                {
+                    pattern: /Expected ':' after property name in JSON/i,
+                    summary: '属性名后面缺少冒号',
+                    suggestion: '请检查对象的属性名后面是否有冒号（:）分隔属性名和属性值。'
+                },
+                {
+                    pattern: /Expected ',' or ']' after array element in JSON/i,
+                    summary: '数组元素后面缺少逗号或中括号',
+                    suggestion: '请检查数组中的元素是否正确使用逗号分隔，以及中括号是否成对出现。'
+                },
+                {
+                    pattern: /Unexpected token (.*?) in JSON/i,
+                    summary: '遇到了不期望的字符',
+                    suggestion: '请检查 JSON 中是否有多余的逗号、缺少的引号，或者其他语法错误。'
+                },
+                {
+                    pattern: /Unterminated string in JSON/i,
+                    summary: '字符串没有正确结束',
+                    suggestion: '请检查所有字符串是否都用双引号正确包裹，并且没有遗漏结束的双引号。'
+                },
+                {
+                    pattern: /Unexpected end of JSON input/i,
+                    summary: 'JSON 输入不完整',
+                    suggestion: 'JSON 字符串被截断了，请检查是否缺少了大括号、中括号或其他语法元素。'
+                },
+                {
+                    pattern: /Expected JSON value/i,
+                    summary: '期望的 JSON 值缺失',
+                    suggestion: '请检查是否在应该有值的位置（如属性值、数组元素）缺少了内容。'
+                },
+                {
+                    pattern: /Single-quoted strings are not valid JSON/i,
+                    summary: '使用了单引号',
+                    suggestion: 'JSON 只支持双引号包裹字符串，请将所有单引号改为双引号。'
+                },
+                {
+                    pattern: /Expected property name or '}' in JSON/i,
+                    summary: '期望属性名或大括号',
+                    suggestion: '请检查对象中是否缺少属性名，或者大括号是否正确配对。'
+                }
+            ];
+
+            for (const pattern of errorPatterns) {
+                if (pattern.pattern.test(errorMessage)) {
+                    return {
+                        summary: pattern.summary,
+                        suggestion: pattern.suggestion
+                    };
+                }
+            }
+
+            return {
+                summary: 'JSON 格式存在语法错误',
+                suggestion: '请检查 JSON 格式是否正确，包括引号、括号、逗号的使用。'
+            };
+        }
+
+        function buildErrorDisplay(error, location) {
+            const translated = translateError(error.message);
+            
+            let errorHtml = '<div class="error-container">';
+            
+            errorHtml += '<div class="error-title">';
+            errorHtml += '❌ JSON 解析错误';
+            errorHtml += '</div>';
+            
+            errorHtml += '<div class="error-summary">';
+            if (location) {
+                errorHtml += '<div class="error-summary-text">';
+                errorHtml += '第 <strong>' + location.line + '</strong> 行第 <strong>' + location.column + '</strong> 列附近：' + translated.summary;
+                errorHtml += '</div>';
+            } else {
+                errorHtml += '<div class="error-summary-text">' + translated.summary + '</div>';
+            }
+            errorHtml += '</div>';
+            
+            if (location) {
+                errorHtml += '<div class="error-location-box">';
+                errorHtml += '<div class="error-location-title">📍 错误位置</div>';
+                errorHtml += '<div class="error-location-detail">';
+                errorHtml += '行号：<span>' + location.line + '</span> &nbsp;|&nbsp; ';
+                errorHtml += '列号：<span>' + location.column + '</span> &nbsp;|&nbsp; ';
+                errorHtml += '字符位置：<span>' + location.position + '</span>';
+                errorHtml += '</div>';
+                errorHtml += '</div>';
+            }
+            
+            errorHtml += '<div class="error-technical">';
+            errorHtml += '<div class="error-technical-title">🔧 技术详情（供参考）</div>';
+            errorHtml += '<div class="error-technical-text">' + error.message + '</div>';
+            errorHtml += '</div>';
+            
+            errorHtml += '<div class="error-suggestion">';
+            errorHtml += '<div class="error-suggestion-title">💡 如何修复</div>';
+            errorHtml += '<div class="error-suggestion-text">';
+            errorHtml += '<p>' + translated.suggestion + '</p>';
+            errorHtml += '<ul>';
+            errorHtml += '<li>确保所有字符串都使用<strong>双引号</strong>包裹</li>';
+            errorHtml += '<li>检查大括号 <code>{}</code> 和中括号 <code>[]</code> 是否成对出现</li>';
+            errorHtml += '<li>检查对象属性之间是否用逗号分隔</li>';
+            errorHtml += '<li>检查最后一个属性或元素后面是否<strong>没有多余的逗号</strong></li>';
+            errorHtml += '</ul>';
+            errorHtml += '</div>';
+            errorHtml += '</div>';
+            
+            errorHtml += '</div>';
+            
+            return errorHtml;
+        }
+
+        function formatJSON() {
+            const input = inputArea.value.trim();
+            
+            if (!input) {
+                outputArea.textContent = '请先输入 JSON 字符串';
+                outputArea.className = '';
+                return;
+            }
+
+            try {
+                const parsed = JSON.parse(input);
+                const formatted = JSON.stringify(parsed, null, 2);
+                outputArea.innerHTML = highlightJSON(formatted);
+                outputArea.className = '';
+                outputArea.dataset.raw = formatted;
+            } catch (error) {
+                const location = parseErrorLocation(error, input);
+                const errorHtml = buildErrorDisplay(error, location);
+                outputArea.innerHTML = errorHtml;
+                outputArea.className = 'error';
+                outputArea.dataset.raw = '';
+            }
+        }
+
+        function compressJSON() {
+            const input = inputArea.value.trim();
+            
+            if (!input) {
+                outputArea.textContent = '请先输入 JSON 字符串';
+                outputArea.className = '';
+                return;
+            }
+
+            try {
+                const parsed = JSON.parse(input);
+                const compressed = JSON.stringify(parsed);
+                outputArea.innerHTML = highlightJSON(compressed);
+                outputArea.className = '';
+                outputArea.dataset.raw = compressed;
+            } catch (error) {
+                const location = parseErrorLocation(error, input);
+                const errorHtml = buildErrorDisplay(error, location);
+                outputArea.innerHTML = errorHtml;
+                outputArea.className = 'error';
+                outputArea.dataset.raw = '';
+            }
+        }
+
+        async function copyResult() {
+            const rawContent = outputArea.dataset.raw;
+            const textContent = outputArea.textContent;
+            
+            if (!rawContent && !textContent) {
+                showToast('没有可复制的内容');
+                return;
+            }
+
+            const contentToCopy = rawContent || textContent;
+
+            try {
+                await navigator.clipboard.writeText(contentToCopy);
+                showToast('已复制到剪贴板');
+            } catch (error) {
+                const textarea = document.createElement('textarea');
+                textarea.value = contentToCopy;
+                textarea.style.position = 'fixed';
+                textarea.style.left = '-9999px';
+                document.body.appendChild(textarea);
+                textarea.select();
+                document.execCommand('copy');
+                document.body.removeChild(textarea);
+                showToast('已复制到剪贴板');
+            }
+        }
+
+        function loadSample() {
+            inputArea.value = JSON.stringify(sampleJSON, null, 2);
+            outputArea.textContent = '点击"格式化"或"压缩"按钮处理示例 JSON';
+            outputArea.className = '';
+            outputArea.dataset.raw = '';
+        }
+
+        function clearInput() {
+            inputArea.value = '';
+            outputArea.textContent = '格式化或压缩后的结果将显示在这里...';
+            outputArea.className = '';
+            outputArea.dataset.raw = '';
+        }
+
+        formatBtn.addEventListener('click', formatJSON);
+        compressBtn.addEventListener('click', compressJSON);
+        copyBtn.addEventListener('click', copyResult);
+        loadSampleBtn.addEventListener('click', loadSample);
+        clearInputBtn.addEventListener('click', clearInput);
+
+        inputArea.addEventListener('keydown', function(e) {
+            if (e.key === 'Tab') {
+                e.preventDefault();
+                const start = this.selectionStart;
+                const end = this.selectionEnd;
+                this.value = this.value.substring(0, start) + '    ' + this.value.substring(end);
+                this.selectionStart = this.selectionEnd = start + 4;
+            }
+        });
+    </script>
+</body>
+</html>
